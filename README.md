@@ -1,34 +1,28 @@
-# Local Business Lead Finder V1
+# Local Business Lead Finder V1.1
 
-This repository version is deployed as a Cloudflare Worker using Git integration.
+A small Cloudflare Worker app for researching public OpenStreetMap business listings by city and category.
 
-## Files to upload to the repository root
+## V1.1 improvements
+- Tries three public Overpass API servers in sequence if one is unavailable or rate-limited.
+- Uses category-specific OpenStreetMap tags (for example `craft=plumber` and `amenity=dentist`) instead of treating every category as a shop.
+- Adds request timeouts and clearer temporary-service error messages.
+- Keeps CSV and JSON export, public phone/email fields, website-listed status, and Google verification links.
 
-- `worker-v1.js` — application and API
-- `wrangler.toml` — tells Cloudflare to deploy `worker-v1.js`
-- `README.md` — this guide
+## Files
+- `worker-v1.js` — Worker code and browser interface.
+- `wrangler.toml` — Worker name and entry point.
 
-Keep the old `worker.js` and other existing project files as a backup. Do not upload `wrangler-v1.toml`; Cloudflare expects the root config to be named `wrangler.toml`.
-
-## Cloudflare Git build settings
-
-- Repository: `muddasirriaz099/nowebsite-lead-finder`
-- Production branch: `main`
-- Build command: leave blank (Wrangler config is used directly)
-- Deploy command, if Cloudflare requires one: `npx wrangler deploy`
-- Root directory: `/`
-- Config file: `wrangler.toml`
-
-If Cloudflare's build screen has a deploy command already populated, do not replace it unless the build fails. The root `wrangler.toml` sets the entry point to `worker-v1.js`.
-
-## How to use
-
-Open the Worker URL, enter a city (include state/country for best results), choose a category and result limit, then press Find businesses. Export CSV for Excel/Google Sheets or JSON for structured data.
+## Deploy from the connected GitHub repository
+1. Upload/replace `worker-v1.js`, `wrangler.toml`, and this `README.md` in the repository root.
+2. Commit the changes to the branch configured as the Cloudflare production branch (`main`, unless changed in Cloudflare).
+3. Cloudflare should start a new build from the Git commit. Open the latest deployment and confirm it succeeded.
+4. Open the Worker URL and search one city/category with 10 results first.
+5. Check `https://YOUR-WORKER-URL/health` for the V1.1 health response.
 
 ## Accuracy and usage notes
-
-- Data comes from public OpenStreetMap Nominatim and Overpass community services. These services have fair-use limits and may be temporarily unavailable. Run small, occasional searches; do not bulk scrape.
-- “No website listed” means no website tag was present in that OpenStreetMap listing. It does not prove that the business has no website. Verify each business manually using its Google search link.
-- Email and phone are shown only when publicly present in the OpenStreetMap record. V1 does not crawl websites, discover emails from contact pages, verify mailboxes, or audit Google Business Profiles.
-- CSV is Excel-compatible and can be imported into Google Sheets. It is not a native XLSX file.
-- The contacted checkbox is held in the current browser session only; it is not a permanent database.
+- “No website listed” means no website tag was present in the OpenStreetMap listing. It does **not** prove the business has no website.
+- Email addresses are only copied when publicly present in the OpenStreetMap record; they are not mailbox-verified.
+- Google links are verification/search shortcuts, not a Google Maps API scrape or a Google Business Profile audit.
+- This is not a full SEO audit and does not crawl business websites.
+- OpenStreetMap Nominatim and Overpass are community services with fair-use limits and occasional outages. Search one city/category at a time, start with 10 results, and avoid rapid repeated requests or bulk scraping.
+- The app does not guarantee that every category will have records in every city because tagging coverage varies.
