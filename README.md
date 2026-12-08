@@ -1,37 +1,34 @@
-# NoWebsite Lead Finder
+# Local Business Lead Finder V1
 
-A small MVP that searches OpenStreetMap for public business listings in a city and shows whether a website is recorded in the OpenStreetMap listing.
+This repository version is deployed as a Cloudflare Worker using Git integration.
 
-## Important accuracy note
-“No website listed” means only that OpenStreetMap has no website tag for that listing. It does **not** prove the business has no website. Use the Google verification link before contacting a business.
+## Files to upload to the repository root
 
-## Files
-- `worker.js` — Cloudflare Worker, API and user interface in one file.
-- `wrangler.toml` — minimal Wrangler configuration.
-- `.gitignore` — ignores common local files.
+- `worker-v1.js` — application and API
+- `wrangler.toml` — tells Cloudflare to deploy `worker-v1.js`
+- `README.md` — this guide
 
-## Deploy on Cloudflare (mobile browser)
-1. Create a new Cloudflare Worker named `nowebsite-lead-finder`.
-2. Open its code editor.
-3. Replace the starter code with the complete contents of `worker.js`.
-4. Save and deploy.
-5. Open the Worker URL. Search a city and business type.
+Keep the old `worker.js` and other existing project files as a backup. Do not upload `wrangler-v1.toml`; Cloudflare expects the root config to be named `wrangler.toml`.
 
-You can also connect this GitHub repository to a Cloudflare deployment later. Keep this project separate from your other repositories.
+## Cloudflare Git build settings
 
-## Supported categories
-Cleaning, dentists, restaurants/cafes, salons/beauty, plumbers, electricians, car repair, lawyers, hotels, pharmacies.
+- Repository: `muddasirriaz099/nowebsite-lead-finder`
+- Production branch: `main`
+- Build command: leave blank (Wrangler config is used directly)
+- Deploy command, if Cloudflare requires one: `npx wrangler deploy`
+- Root directory: `/`
+- Config file: `wrangler.toml`
 
-## Data and usage limits
-- Geocoding: OpenStreetMap Nominatim.
-- Business records: OpenStreetMap Overpass API.
-- Public endpoints have fair-use limits and may be temporarily busy. This MVP is for small, occasional searches, not bulk scraping or high-volume commercial use.
-- Results may be incomplete and contact details may be missing.
-- No contact details are guessed or generated.
-- Use public business details responsibly, comply with local privacy and marketing rules, and honour opt-out requests.
+If Cloudflare's build screen has a deploy command already populated, do not replace it unless the build fails. The root `wrangler.toml` sets the entry point to `worker-v1.js`.
 
-## Current MVP limitations
-- Website verification is manual through a Google search link.
-- Leads marked “Contacted” are saved in the browser's local storage on that device.
-- CSV export is available.
-- No user accounts, shared database, payments, or subscription billing yet.
+## How to use
+
+Open the Worker URL, enter a city (include state/country for best results), choose a category and result limit, then press Find businesses. Export CSV for Excel/Google Sheets or JSON for structured data.
+
+## Accuracy and usage notes
+
+- Data comes from public OpenStreetMap Nominatim and Overpass community services. These services have fair-use limits and may be temporarily unavailable. Run small, occasional searches; do not bulk scrape.
+- “No website listed” means no website tag was present in that OpenStreetMap listing. It does not prove that the business has no website. Verify each business manually using its Google search link.
+- Email and phone are shown only when publicly present in the OpenStreetMap record. V1 does not crawl websites, discover emails from contact pages, verify mailboxes, or audit Google Business Profiles.
+- CSV is Excel-compatible and can be imported into Google Sheets. It is not a native XLSX file.
+- The contacted checkbox is held in the current browser session only; it is not a permanent database.
