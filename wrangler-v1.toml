@@ -1,0 +1,3 @@
+name = "nowebsite-lead-finder-v1"
+main = "worker-v1.js"
+compatibility_date = "2026-12-08"
